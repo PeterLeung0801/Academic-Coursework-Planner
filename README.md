@@ -1,30 +1,41 @@
-# Student Task Management System
+# Academic Coursework Planner System
 
 Author: Leung Kam Chung Peter  
-Course: COMP2090SEF / COMP8090SEF  
+Course: COMP8090SEF – Data Structures and Algorithms  
 Pre-submission Version  
 
 ---
 
 ## Project Overview
 
-This repository contains two tasks:
+This repository contains two independent tasks:
+
+- Task 1 – OOP-based Academic Coursework Planner System
+- Task 2 – Self-study on Heap Data Structure and Heap Sort Algorithm
+
+This project is newly developed for COMP8090SEF and is not based on any previous coursework submission.
 
 ---
 
-## Task 1 – OOP-based Application Development (50%)
+# Task 1 – OOP-based Application Development
 
-A Student Task Management System developed using Object-Oriented Programming (OOP).
+## Problem Definition
 
-### Features
-- Add normal task
-- Add priority task
-- Mark task as completed
-- Delete task
-- Display tasks sorted by deadline
+University students often need to manage multiple coursework deadlines, project milestones, and revision schedules. Without proper organization, deadlines may be missed or tasks may not be prioritized effectively.
+
+This system is designed to help students plan, organize, and monitor academic coursework in a structured manner.
+
+## Key Features
+
+- Add coursework item
+- Add priority coursework item
+- Mark coursework as completed
+- Delete coursework
+- Display coursework sorted by deadline
 - Persistent storage using JSON
 
-### OOP Concepts Demonstrated
+## OOP Concepts Demonstrated
+
 - Encapsulation
 - Inheritance
 - Polymorphism
@@ -33,33 +44,25 @@ A Student Task Management System developed using Object-Oriented Programming (OO
 
 ---
 
-## Task 2 – Self-study (50%)
+# Task 2 – Self Study
 
-### Data Structure: Heap (Max Heap)
+## Selected Data Structure
+Max Heap
 
-A heap is a complete binary tree that satisfies the heap property.
+## Selected Algorithm
+Heap Sort
 
-### Algorithm: Heap Sort
-
-Heap Sort is implemented using a Max Heap.
-
-Time Complexity:
-- Insert: O(log n)
-- Extract Max: O(log n)
-- Heap Sort: O(n log n)
+The Heap data structure and Heap Sort algorithm are implemented and analyzed, including time complexity and practical applications.
 
 ---
 
-## How to Run
+# How to Run
 
-### GUI
+### GUI Version
 python Task1/gui.py
 
-### Task 1
-cd Task1
-python main.py
+### Console Version
+python Task1/main.py
 
 ### Task 2
-cd Task2
-python heap_sort.py
-
+python Task2/heap_sort.py

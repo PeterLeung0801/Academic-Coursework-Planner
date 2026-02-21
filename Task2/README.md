@@ -1,67 +1,53 @@
-# Task 2 – Self Study
+# Task 2 – Self Study on Heap and Heap Sort
 
-## Data Structure: Heap
+## 1. Data Structure: Max Heap
 
 A heap is a complete binary tree that satisfies the heap property.
 
 In a Max Heap:
-- The value of each parent node is greater than or equal to its children.
+The value of each parent node is greater than or equal to its children.
 
----
-
-## Heap ADT
+### Abstract Data Type (ADT)
 
 Operations supported:
-
 - insert(value)
 - extract_max()
 - build_heap()
 
-Time Complexity:
+### Time Complexity
+
 - insert(): O(log n)
 - extract_max(): O(log n)
 - build_heap(): O(n)
 
----
+### Applications
 
-## Algorithm: Heap Sort
-
-Heap Sort works as follows:
-
-Step 1: Insert all elements into a Max Heap  
-Step 2: Extract the maximum element repeatedly  
-Step 3: Reverse the result to get ascending order  
+- Priority queue implementation
+- Task scheduling systems
+- Graph algorithms
 
 ---
 
-## Example
+## 2. Algorithm: Heap Sort
 
-Input:
-[4, 10, 3, 5, 1]
+Heap Sort is a comparison-based sorting algorithm built on the Heap data structure.
 
-Process:
-- Build max heap
-- Extract 10
-- Extract 5
-- Extract 4
-- Extract 3
-- Extract 1
+### Procedure
 
-Output:
-[1, 3, 4, 5, 10]
+1. Insert all elements into a Max Heap.
+2. Repeatedly extract the maximum element.
+3. Reverse the extracted sequence to obtain ascending order.
 
----
-
-## Time Complexity Analysis
+### Time Complexity
 
 - Best Case: O(n log n)
 - Worst Case: O(n log n)
 - Space Complexity: O(1)
 
----
+### Example
 
-## Applications
+Input:
+[4, 10, 3, 5, 1]
 
-- Priority Queue
-- Task Scheduling
-- Graph Algorithms
+Output:
+[1, 3, 4, 5, 10]

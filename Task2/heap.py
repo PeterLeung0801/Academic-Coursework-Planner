@@ -6,12 +6,6 @@ class MaxHeap:
         self.heap.append(value)
         self._heapify_up(len(self.heap) - 1)
 
-    def _heapify_up(self, index):
-        parent = (index - 1) // 2
-        if index > 0 and self.heap[index] > self.heap[parent]:
-            self.heap[index], self.heap[parent] = self.heap[parent], self.heap[index]
-            self._heapify_up(parent)
-
     def extract_max(self):
         if len(self.heap) == 0:
             return None
@@ -23,6 +17,18 @@ class MaxHeap:
         self._heapify_down(0)
         return root
 
+    def build_heap(self, arr):
+        """O(n) heap construction"""
+        self.heap = arr[:]
+        for i in range((len(arr) // 2) - 1, -1, -1):
+            self._heapify_down(i)
+
+    def _heapify_up(self, index):
+        parent = (index - 1) // 2
+        if index > 0 and self.heap[index] > self.heap[parent]:
+            self.heap[index], self.heap[parent] = self.heap[parent], self.heap[index]
+            self._heapify_up(parent)
+
     def _heapify_down(self, index):
         largest = index
         left = 2 * index + 1
@@ -30,7 +36,6 @@ class MaxHeap:
 
         if left < len(self.heap) and self.heap[left] > self.heap[largest]:
             largest = left
-
         if right < len(self.heap) and self.heap[right] > self.heap[largest]:
             largest = right
 

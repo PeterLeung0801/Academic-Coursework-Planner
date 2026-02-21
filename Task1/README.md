@@ -1,70 +1,53 @@
-```markdown
-# Task 1 – OOP Student Task Management System
+# Task 1 – Academic Coursework Planner System
 
 ## Description
 
-This system is developed using Object-Oriented Programming (OOP) principles to manage student tasks.
+This system is designed to assist university students in managing academic coursework, including assignments, projects, and study tasks.
 
-The system supports both normal tasks and priority tasks using inheritance.
-
----
-
-## Features
-
-- Create Task
-- Create Priority Task
-- Mark Task as Completed
-- Delete Task
-- Display Tasks (Sorted by Deadline)
-- Automatic Save and Load using JSON
+The system supports deadline tracking and priority classification to enhance academic planning efficiency.
 
 ---
 
-## OOP Concepts Used
+## Core Functionalities
 
-### 1. Encapsulation
-Private attributes are used in the Task class:
-- __id
+1. Add coursework item
+2. Add priority coursework item
+3. Mark coursework as completed
+4. Delete coursework
+5. Display coursework sorted by deadline
+6. Save and load data automatically
+
+---
+
+## OOP Design
+
+### Encapsulation
+Private attributes are defined in the Task class:
+- __tid
 - __name
 - __deadline
-- __status
+- __completed
 
-Access is controlled using getter methods.
+Access is controlled through getter methods.
 
-### 2. Inheritance
-PriorityTask inherits from Task and extends it by adding priority attribute.
+### Inheritance
+PriorityTask extends Task by adding priority classification.
 
-### 3. Polymorphism
+### Polymorphism
 The display() method is overridden in PriorityTask.
 
-### 4. Composition
-TaskManager manages multiple Task objects.
+### Composition
+CourseworkManager manages multiple Coursework objects.
 
-### 5. Modular Programming
-The project is divided into:
+### Modular Programming
+The system is divided into:
 - models/
 - core/
 - main.py
+- gui.py
 
 ---
 
 ## Data Persistence
 
-All tasks are saved to tasks.json using FileHandler.
-
-When the system starts:
-- Existing tasks are automatically loaded.
-
-When exiting:
-- Tasks are saved automatically.
-
----
-
-## Sample Interaction
-
-1. Add Normal Task
-2. Add Priority Task
-3. Mark Task as Completed
-4. Delete Task
-5. Display All Tasks
-6. Save and Exit
+All coursework data are stored in JSON format and automatically loaded upon system startup.

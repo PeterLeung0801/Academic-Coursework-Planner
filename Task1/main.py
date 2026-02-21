@@ -9,80 +9,76 @@ def main():
     file_handler = FileHandler(FILE_NAME)
     manager = TaskManager()
 
-    loaded_tasks = file_handler.load()
-    for task in loaded_tasks:
+    for task in file_handler.load():
         manager.add_task(task)
 
     while True:
-        print("\n=== Student Task Management System ===")
+        print("\n=== Academic Coursework Planner ===")
         print("1. Add Normal Task")
         print("2. Add Priority Task")
-        print("3. Mark Task as Completed")
+        print("3. Mark Completed")
         print("4. Delete Task")
-        print("5. Display All Tasks (sorted by deadline)")
+        print("5. Display All (Sorted)")
         print("6. Save and Exit")
 
-        choice = input("\nEnter your choice (1-6): ").strip()
+        choice = input("Choice: ").strip()
 
-        if choice == "1":
-            tid = input("Enter task ID: ").strip()
+        if choice in ["1", "2"]:
+            tid = input("Task ID: ").strip()
             if manager.find_task(tid):
-                print("Error: ID already exists!")
+                print("ID already exists.")
                 continue
-            name = input("Enter task name: ").strip()
-            deadline = input("Enter deadline (YYYY-MM-DD): ").strip()
-            task = Task(tid, name, deadline)
-            manager.add_task(task)
-            print("Normal task added successfully!")
 
-        elif choice == "2":
-            tid = input("Enter task ID: ").strip()
-            if manager.find_task(tid):
-                print("Error: ID already exists!")
+            name = input("Task Name: ").strip()
+            deadline = input("Deadline (YYYY-MM-DD): ").strip()
+
+            try:
+                datetime.strptime(deadline, "%Y-%m-%d")
+            except ValueError:
+                print("Invalid date format.")
                 continue
-            name = input("Enter task name: ").strip()
-            deadline = input("Enter deadline (YYYY-MM-DD): ").strip()
-            priority = input("Enter priority (High/Medium/Low/Normal): ").strip() or "Normal"
-            task = PriorityTask(tid, name, deadline, priority)
+
+            if choice == "1":
+                task = Task(tid, name, deadline)
+            else:
+                priority = input("Priority (High/Medium/Low/Normal): ").strip()
+                if priority not in ["High", "Medium", "Low", "Normal"]:
+                    priority = "Normal"
+                task = PriorityTask(tid, name, deadline, priority)
+
             manager.add_task(task)
-            print("Priority task added successfully!")
+            print("Task added successfully.")
 
         elif choice == "3":
-            tid = input("Enter task ID to mark completed: ").strip()
+            tid = input("Task ID to mark completed: ").strip()
             if manager.mark_task_completed(tid):
-                print("Task marked as completed!")
+                print("Task marked completed.")
             else:
-                print("Task not found!")
+                print("Task not found.")
 
         elif choice == "4":
-            tid = input("Enter task ID to delete: ").strip()
+            tid = input("Task ID to delete: ").strip()
             if manager.delete_task(tid):
-                print("Task deleted!")
+                print("Task deleted.")
             else:
-                print("Task not found!")
+                print("Task not found.")
 
         elif choice == "5":
-            tasks = manager.get_all_tasks()
+            tasks = manager.get_tasks_sorted_by_deadline()
             if not tasks:
-                print("No tasks yet!")
-                continue
-
-            sorted_tasks = sorted(
-                tasks,
-                key=lambda t: datetime.strptime(t.get_deadline(), "%Y-%m-%d")
-            )
-
-            print("\n=== All Tasks ===")
-            for task in sorted_tasks:
-                print(task.display())
+                print("No tasks available.")
+            else:
+                print("\n--- Tasks Sorted by Deadline ---")
+                for task in tasks:
+                    print(task.display())
 
         elif choice == "6":
             file_handler.save(manager.get_all_tasks())
-            print("All tasks saved. Goodbye!")
+            print("Saved successfully. Goodbye!")
             break
 
         else:
-            print("Invalid choice! Please try again.")
+            print("Invalid choice.")
 
 if __name__ == "__main__":
     main()

@@ -1,5 +1,5 @@
 import tkinter as tk
-from tkinter import ttk, messagebox
+from tkinter import messagebox, ttk
 from datetime import datetime
 from models.task import Task
 from models.priority_task import PriorityTask
@@ -7,117 +7,135 @@ from core.task_manager import TaskManager
 from core.file_handler import FileHandler
 
 FILE_NAME = "tasks.json"
-
-manager = TaskManager()
 file_handler = FileHandler(FILE_NAME)
+manager = TaskManager()
 
+# Load tasks
 for task in file_handler.load():
     manager.add_task(task)
 
+
 def refresh_list():
     listbox.delete(0, tk.END)
-    tasks = sorted(
-        manager.get_all_tasks(),
-        key=lambda t: datetime.strptime(t.get_deadline(), "%Y-%m-%d")
-    )
-    for task in tasks:
+    sorted_tasks = manager.get_tasks_sorted_by_deadline()
+    for task in sorted_tasks:
         listbox.insert(tk.END, task.display())
 
-def add_task():
-    tid = entry_id.get()
-    name = entry_name.get()
-    deadline = entry_deadline.get()
-    priority = entry_priority.get()
 
-    if manager.find_task(tid):
-        messagebox.showerror("Error", "ID already exists!")
+def add_task():
+    tid = id_entry.get().strip()
+    name = name_entry.get().strip()
+    deadline = deadline_entry.get().strip()
+    priority = priority_combo.get()
+
+    if not tid or not name or not deadline:
+        messagebox.showwarning("Warning", "All fields are required")
         return
 
-    if priority:
-        task = PriorityTask(tid, name, deadline, priority)
-    else:
-        task = Task(tid, name, deadline)
+    if manager.find_task(tid):
+        messagebox.showwarning("Error", "Task ID already exists")
+        return
+
+    try:
+        datetime.strptime(deadline, "%Y-%m-%d")
+    except ValueError:
+        messagebox.showwarning("Error", "Deadline must be YYYY-MM-DD")
+        return
+
+    task = Task(tid, name, deadline) if priority == "Normal" \
+        else PriorityTask(tid, name, deadline, priority)
 
     manager.add_task(task)
     refresh_list()
+    clear_entries()
+
+
+def clear_entries():
+    id_entry.delete(0, tk.END)
+    name_entry.delete(0, tk.END)
+    deadline_entry.delete(0, tk.END)
+    priority_combo.set("Normal")
+
+
+def get_selected_task():
+    selection = listbox.curselection()
+    if not selection:
+        return None
+    sorted_tasks = manager.get_tasks_sorted_by_deadline()
+    return sorted_tasks[selection[0]]
+
 
 def mark_completed():
-    selection = listbox.curselection()
-    if not selection:
+    task = get_selected_task()
+    if not task:
+        messagebox.showwarning("Warning", "Select a task first")
         return
-    task_text = listbox.get(selection[0])
-    tid = task_text.split("|")[0].replace("🔥", "").strip()
-    manager.mark_task_completed(tid)
+
+    task.mark_completed()
+    messagebox.showinfo("Success", "Task marked completed")
     refresh_list()
+
 
 def delete_task():
-    selection = listbox.curselection()
-    if not selection:
+    task = get_selected_task()
+    if not task:
+        messagebox.showwarning("Warning", "Select a task first")
         return
-    task_text = listbox.get(selection[0])
-    tid = task_text.split("|")[0].replace("🔥", "").strip()
-    manager.delete_task(tid)
+
+    manager.delete_task(task.get_id())
+    messagebox.showinfo("Success", "Task deleted")
     refresh_list()
 
-def save_tasks():
-    file_handler.save(manager.get_all_tasks())
-    messagebox.showinfo("Saved", "Tasks saved successfully!")
 
-# ----------------- UI -----------------
+def on_closing():
+    file_handler.save(manager.get_all_tasks())
+    root.destroy()
+
+
+# ---------------- GUI ----------------
 
 root = tk.Tk()
-root.title("Student Task Management System")
-root.geometry("750x500")
-root.configure(bg="#f5f5f5")
+root.title("Academic Coursework Planner – GUI Version")
+root.geometry("850x650")
+root.protocol("WM_DELETE_WINDOW", on_closing)
 
-title = tk.Label(root, text="Student Task Management System",
-                 font=("Arial", 18, "bold"), bg="#f5f5f5")
-title.pack(pady=15)
+input_frame = tk.Frame(root)
+input_frame.pack(pady=15)
 
-main_frame = ttk.Frame(root, padding=15)
-main_frame.pack(fill="both", expand=True)
+tk.Label(input_frame, text="Task ID").grid(row=0, column=0)
+id_entry = tk.Entry(input_frame, width=40)
+id_entry.grid(row=0, column=1)
 
-# Input Section
-input_frame = ttk.LabelFrame(main_frame, text="Add New Task", padding=10)
-input_frame.grid(row=0, column=0, sticky="ew", pady=10)
+tk.Label(input_frame, text="Task Name").grid(row=1, column=0)
+name_entry = tk.Entry(input_frame, width=40)
+name_entry.grid(row=1, column=1)
 
-ttk.Label(input_frame, text="Task ID").grid(row=0, column=0, padx=5, pady=5)
-entry_id = ttk.Entry(input_frame)
-entry_id.grid(row=0, column=1, padx=5, pady=5)
+tk.Label(input_frame, text="Deadline (YYYY-MM-DD)").grid(row=2, column=0)
+deadline_entry = tk.Entry(input_frame, width=40)
+deadline_entry.grid(row=2, column=1)
 
-ttk.Label(input_frame, text="Task Name").grid(row=1, column=0, padx=5, pady=5)
-entry_name = ttk.Entry(input_frame, width=30)
-entry_name.grid(row=1, column=1, padx=5, pady=5)
+tk.Label(input_frame, text="Priority").grid(row=3, column=0)
+priority_combo = ttk.Combobox(
+    input_frame,
+    values=["Normal", "High", "Medium", "Low"],
+    state="readonly",
+    width=37
+)
+priority_combo.set("Normal")
+priority_combo.grid(row=3, column=1)
 
-ttk.Label(input_frame, text="Deadline (YYYY-MM-DD)").grid(row=2, column=0, padx=5, pady=5)
-entry_deadline = ttk.Entry(input_frame)
-entry_deadline.grid(row=2, column=1, padx=5, pady=5)
+tk.Button(input_frame, text="Add Task", command=add_task).grid(
+    row=4, column=0, columnspan=2, pady=10
+)
 
-ttk.Label(input_frame, text="Priority (Optional)").grid(row=3, column=0, padx=5, pady=5)
-entry_priority = ttk.Entry(input_frame)
-entry_priority.grid(row=3, column=1, padx=5, pady=5)
+btn_frame = tk.Frame(root)
+btn_frame.pack(pady=10)
 
-ttk.Button(input_frame, text="Add Task", command=add_task)\
-    .grid(row=4, column=0, columnspan=2, pady=10)
+tk.Button(btn_frame, text="Mark Completed", command=mark_completed).pack(side=tk.LEFT, padx=10)
+tk.Button(btn_frame, text="Delete Task", command=delete_task).pack(side=tk.LEFT, padx=10)
 
-# Task List Section
-list_frame = ttk.LabelFrame(main_frame, text="Task List", padding=10)
-list_frame.grid(row=1, column=0, sticky="nsew")
-
-listbox = tk.Listbox(list_frame, width=90, height=10)
-listbox.pack(pady=5)
-
-button_frame = ttk.Frame(list_frame)
-button_frame.pack(pady=5)
-
-ttk.Button(button_frame, text="Mark Completed", command=mark_completed)\
-    .grid(row=0, column=0, padx=5)
-
-ttk.Button(button_frame, text="Delete Task", command=delete_task)\
-    .grid(row=0, column=1, padx=5)
-
-ttk.Button(button_frame, text="Save Tasks", command=save_tasks)\
-    .grid(row=0, column=2, padx=5)
+listbox = tk.Listbox(root, width=110, height=20, font=("Courier", 11))
+listbox.pack(padx=20, pady=10, fill=tk.BOTH, expand=True)
 
 refresh_list()
 root.mainloop()
